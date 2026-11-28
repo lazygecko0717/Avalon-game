@@ -1197,7 +1197,7 @@ body:not(.home-active)>header h1{text-align:left;margin:0 !important;line-height
    <button type="button" class="home-enter" id="enterGame">進入遊戲</button>
    <button type="button" class="home-install" id="installApp">＋ 加入主畫面</button>
   </div>
-  <div class="home-version">VERSION v0.1.62</div>
+  <div class="home-version">VERSION v0.1.63</div>
  </div>
 </section>
 <div id="gameApp" class="hidden">
@@ -1294,7 +1294,7 @@ body:not(.home-active)>header h1{text-align:left;margin:0 !important;line-height
 </section>
 
 </div>
-</main><footer>阿瓦隆派對桌遊｜v0.1.62｜本機遊戲，不會上傳玩家資料</footer>
+</main><footer>阿瓦隆派對桌遊｜v0.1.63｜本機遊戲，不會上傳玩家資料</footer>
 <div id="installHelp" class="install-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle">
  <div class="install-dialog">
   <h2 id="installHelpTitle">📲 加入主畫面</h2>
@@ -1593,6 +1593,10 @@ function updateVoteTurnCircle(){
  if(!el.querySelector('.vote-turn-seat')){
   el.innerHTML=players.map((p,i)=>'<div class="identity-seat vote-turn-seat '+(team.includes(i)?'mission-team-highlight':'')+'" data-voter="'+i+'"><button type="button" class="identity-card" disabled><span class="mini-seal '+(i===leader?'is-leader':'')+'">'+(i===leader?'♛':'✦')+'</span><small>AVALON</small></button><span class="identity-name">'+escapeHTML(p.name)+'</span></div>').join('');
  }
+ if(!el.querySelector('#roundProgressCenter')){
+  el.insertAdjacentHTML('beforeend','<div id="roundProgressCenter" class="round-progress-center" aria-label="任務進度與連續否決進度"></div>');
+ }
+ renderRoundProgress();
  el.querySelectorAll('.vote-turn-seat').forEach(seat=>{
   const i=+seat.dataset.voter,order=(i-(voteIndex<n?voteIndex:leader)+n)%n,angle=(90+order*360/n)*Math.PI/180,r=39;
   seat.style.left=(50+r*Math.cos(angle))+'%';seat.style.top=(50+r*Math.sin(angle))+'%';
