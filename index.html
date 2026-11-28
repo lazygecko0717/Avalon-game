@@ -1197,7 +1197,7 @@ body:not(.home-active)>header h1{text-align:left;margin:0 !important;line-height
    <button type="button" class="home-enter" id="enterGame">進入遊戲</button>
    <button type="button" class="home-install" id="installApp">＋ 加入主畫面</button>
   </div>
-  <div class="home-version">VERSION v0.1.58</div>
+  <div class="home-version">VERSION v0.1.59</div>
  </div>
 </section>
 <div id="gameApp" class="hidden">
@@ -1294,7 +1294,7 @@ body:not(.home-active)>header h1{text-align:left;margin:0 !important;line-height
 </section>
 
 </div>
-</main><footer>阿瓦隆派對桌遊｜v0.1.58｜本機遊戲，不會上傳玩家資料</footer>
+</main><footer>阿瓦隆派對桌遊｜v0.1.59｜本機遊戲，不會上傳玩家資料</footer>
 <div id="installHelp" class="install-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle">
  <div class="install-dialog">
   <h2 id="installHelpTitle">📲 加入主畫面</h2>
@@ -1604,6 +1604,26 @@ function updateVoteTurnCircle(){
 }
 function renderVote(){let p=players[voteIndex];updateVoteTurnCircle();$('gameHint').textContent=p.name+'，請秘密選擇贊成或反對。';$('votes').innerHTML='';$('voteActionSpace').innerHTML='<button type="button" class="blue" onclick="castVote(true)">贊成</button><button type="button" class="red" onclick="castVote(false)">反對</button>'}
 window.castVote=v=>{voteValues[voteIndex]=v;voteIndex++;if(voteIndex<players.length)renderVote();else{$('gameHint').textContent='全員已完成投票，請公布投票結果。';$('votes').innerHTML='';$('voteActionSpace').innerHTML='';$('voteActionSpace').appendChild($('submitVotes'));$('submitVotes').classList.remove('hidden');$('submitVotes').disabled=false;updateVoteTurnCircle()}};
+function fitVoteOutcomeText(outcome){
+ const title=outcome.querySelector('.vote-outcome-title'),tally=outcome.querySelector('.vote-outcome-tally');
+ if(!title||!tally)return;
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ const widthOf=(node,size)=>{
+  const s=getComputedStyle(node);
+  ctx.font=s.fontWeight+' '+size+'px '+s.fontFamily;
+  return ctx.measureText(node.textContent).width;
+ };
+ const s=getComputedStyle(title);
+ const available=title.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-4;
+ if(available<=0)return;
+ const titleSize=Math.floor(available/widthOf(title,100)*100*10)/10;
+ title.style.fontSize=titleSize+'px';
+ const parts=[...tally.children];
+ const unitWidth=parts.reduce((sum,node)=>sum+widthOf(node,node.classList.contains('majority')?150:100),0);
+ const base=Math.floor((tally.clientWidth-4)/unitWidth*100*10)/10;
+ if(base>0)tally.style.fontSize=base+'px';
+}
 function revealVoteCircle(yes,no,passed){
  // 保留任務進度資訊在玩家座位區中央，先依序翻開各玩家的投票卡
  renderPlayerCircle('tableCircle',leader,false,false,true);
@@ -1624,6 +1644,11 @@ function revealVoteCircle(yes,no,passed){
    const progress=$('tableCircle').querySelector('.round-progress-center');
    if(progress){const rect=progress.getBoundingClientRect();outcome.style.width=rect.width+'px';outcome.style.height=rect.height+'px';}
    outcome.classList.remove('hidden');
+   fitVoteOutcomeText(outcome);
+   if(typeof ResizeObserver!=='undefined'){
+    const observer=new ResizeObserver(()=>{if(outcome.isConnected)fitVoteOutcomeText(outcome);else observer.disconnect();});
+    observer.observe(outcome);
+   }
   }
   $('submitVotes').disabled=false;
  },revealDuration);
@@ -2048,4 +2073,12 @@ header .game-menu-dropdown button{display:flex;align-items:center;gap:10px}
 .vote-outcome-tally .vote-outcome-count{font-size:1em}
 .vote-outcome-tally .vote-outcome-count.majority{font-size:1.5em}
 .vote-outcome-colon{color:#334155;font-weight:850}
+</style>
+
+<style>
+/* v0.1.59: fit both lines to actual available width, preserving 150% majority ratio */
+.vote-outcome-title{white-space:nowrap;padding:4px 2px;flex-shrink:0}
+.vote-outcome-tally{white-space:nowrap;flex-wrap:nowrap;flex-shrink:0;gap:0}
+.vote-outcome-tally .vote-outcome-count,.vote-outcome-tally .vote-outcome-colon{flex-shrink:0;font-size:1em;letter-spacing:0}
+.vote-outcome-tally .vote-outcome-count.majority{font-size:1.5em}
 </style>
