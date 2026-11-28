@@ -1197,7 +1197,7 @@ body:not(.home-active)>header h1{text-align:left;margin:0 !important;line-height
    <button type="button" class="home-enter" id="enterGame">進入遊戲</button>
    <button type="button" class="home-install" id="installApp">＋ 加入主畫面</button>
   </div>
-  <div class="home-version">VERSION v0.1.61</div>
+  <div class="home-version">VERSION v0.1.62</div>
  </div>
 </section>
 <div id="gameApp" class="hidden">
@@ -1294,7 +1294,7 @@ body:not(.home-active)>header h1{text-align:left;margin:0 !important;line-height
 </section>
 
 </div>
-</main><footer>阿瓦隆派對桌遊｜v0.1.61｜本機遊戲，不會上傳玩家資料</footer>
+</main><footer>阿瓦隆派對桌遊｜v0.1.62｜本機遊戲，不會上傳玩家資料</footer>
 <div id="installHelp" class="install-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle">
  <div class="install-dialog">
   <h2 id="installHelpTitle">📲 加入主畫面</h2>
@@ -1594,7 +1594,7 @@ function updateVoteTurnCircle(){
   el.innerHTML=players.map((p,i)=>'<div class="identity-seat vote-turn-seat '+(team.includes(i)?'mission-team-highlight':'')+'" data-voter="'+i+'"><button type="button" class="identity-card" disabled><span class="mini-seal '+(i===leader?'is-leader':'')+'">'+(i===leader?'♛':'✦')+'</span><small>AVALON</small></button><span class="identity-name">'+escapeHTML(p.name)+'</span></div>').join('');
  }
  el.querySelectorAll('.vote-turn-seat').forEach(seat=>{
-  const i=+seat.dataset.voter,order=(i-voteIndex+n)%n,angle=(90+order*360/n)*Math.PI/180,r=39;
+  const i=+seat.dataset.voter,order=(i-(voteIndex<n?voteIndex:leader)+n)%n,angle=(90+order*360/n)*Math.PI/180,r=39;
   seat.style.left=(50+r*Math.cos(angle))+'%';seat.style.top=(50+r*Math.sin(angle))+'%';
   seat.classList.toggle('mission-team-highlight',team.includes(i));
   seat.classList.toggle('current-voter',voteIndex<n&&i===voteIndex);
@@ -1603,7 +1603,7 @@ function updateVoteTurnCircle(){
  el.classList.remove('hidden');
 }
 function renderVote(){let p=players[voteIndex];updateVoteTurnCircle();$('gameHint').textContent=p.name+'，請秘密選擇贊成或反對。';$('votes').innerHTML='';$('voteActionSpace').innerHTML='<button type="button" class="blue" onclick="castVote(true)">贊成</button><button type="button" class="red" onclick="castVote(false)">反對</button>'}
-window.castVote=v=>{voteValues[voteIndex]=v;voteIndex++;if(voteIndex<players.length)renderVote();else{$('gameHint').textContent='全員已完成投票，請公布投票結果。';$('votes').innerHTML='';$('voteActionSpace').innerHTML='';$('voteActionSpace').appendChild($('submitVotes'));$('submitVotes').classList.remove('hidden');$('submitVotes').disabled=false;updateVoteTurnCircle()}};
+window.castVote=v=>{if(phase!=='vote'||voteIndex>=players.length||voteValues[voteIndex]!==null)return;voteValues[voteIndex]=v;if(voteValues.some(value=>value===null)){voteIndex=(voteIndex+1)%players.length;renderVote();}else{voteIndex=players.length;$('gameHint').textContent='全員已完成投票，請公布投票結果。';$('votes').innerHTML='';$('voteActionSpace').innerHTML='';$('voteActionSpace').appendChild($('submitVotes'));$('submitVotes').classList.remove('hidden');$('submitVotes').disabled=false;updateVoteTurnCircle()}};
 function fitVoteOutcomeText(outcome){
  const title=outcome.querySelector('.vote-outcome-title'),tally=outcome.querySelector('.vote-outcome-tally');
  if(!title||!tally)return;
